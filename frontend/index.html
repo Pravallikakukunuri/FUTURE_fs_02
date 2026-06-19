@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeadFlow CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">⚡</div>
+        <h1>LeadFlow</h1>
+        <p>Client Lead Management System</p>
+      </div>
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="admin" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="login()">Sign In</button>
+      <p class="login-hint">Default: admin / Admin@1234</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon-sm">⚡</span>
+        <span>LeadFlow</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+          <span class="nav-icon">◈</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="showPage('leads')" id="nav-leads">
+          <span class="nav-icon">◉</span> All Leads
+        </a>
+        <a class="nav-item" onclick="showPage('add')" id="nav-add">
+          <span class="nav-icon">＋</span> Add Lead
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="sidebar-user">Admin</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- DASHBOARD PAGE -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p class="page-sub">Overview of your lead pipeline</p>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card stat-total">
+            <div class="stat-label">Total Leads</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+          <div class="stat-card stat-new">
+            <div class="stat-label">New</div>
+            <div class="stat-value" id="stat-new">—</div>
+          </div>
+          <div class="stat-card stat-contacted">
+            <div class="stat-label">Contacted</div>
+            <div class="stat-value" id="stat-contacted">—</div>
+          </div>
+          <div class="stat-card stat-converted">
+            <div class="stat-label">Converted</div>
+            <div class="stat-value" id="stat-converted">—</div>
+          </div>
+          <div class="stat-card stat-month">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value" id="stat-month">—</div>
+          </div>
+        </div>
+
+        <!-- Recent Leads -->
+        <div class="card mt-24">
+          <div class="card-header">
+            <h3>Recent Leads</h3>
+            <a class="link" onclick="showPage('leads')">View all →</a>
+          </div>
+          <div id="recent-leads-list"></div>
+        </div>
+      </div>
+
+      <!-- ALL LEADS PAGE -->
+      <div id="page-leads" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h2>All Leads</h2>
+            <p class="page-sub">Manage and track your client leads</p>
+          </div>
+          <button class="btn btn-primary" onclick="showPage('add')">＋ Add Lead</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+          <input type="text" id="search-input" placeholder="Search by name, email or source…" oninput="filterLeads()" />
+          <div class="status-filters">
+            <button class="filter-btn active" data-status="all" onclick="setFilter('all', this)">All</button>
+            <button class="filter-btn" data-status="new" onclick="setFilter('new', this)">New</button>
+            <button class="filter-btn" data-status="contacted" onclick="setFilter('contacted', this)">Contacted</button>
+            <button class="filter-btn" data-status="converted" onclick="setFilter('converted', this)">Converted</button>
+            <button class="filter-btn" data-status="lost" onclick="setFilter('lost', this)">Lost</button>
+          </div>
+        </div>
+
+        <div id="leads-list" class="leads-list"></div>
+      </div>
+
+      <!-- ADD LEAD PAGE -->
+      <div id="page-add" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h2 id="form-title">Add New Lead</h2>
+            <p class="page-sub">Fill in the details below</p>
+          </div>
+        </div>
+        <div class="card form-card">
+          <div id="form-error" class="alert alert-error hidden"></div>
+          <div id="form-success" class="alert alert-success hidden"></div>
+          <input type="hidden" id="lead-id" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name <span class="required">*</span></label>
+              <input type="text" id="f-name" placeholder="e.g. Priya Sharma"/>
+            </div>
+            <div class="form-group">
+              <label>Email Address <span class="required">*</span></label>
+              <input type="email" id="f-email" placeholder="priya@example.com"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="f-phone" placeholder="+91 98765 43210"/>
+            </div>
+            <div class="form-group">
+              <label>Source</label>
+              <select id="f-source">
+                <option value="Website">Website</option>
+                <option value="Referral">Referral</option>
+                <option value="Social Media">Social Media</option>
+                <option value="Email Campaign">Email Campaign</option>
+                <option value="Cold Call">Cold Call</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label>
+              <select id="f-status">
+                <option value="new">New</option>
+                <option value="contacted">Contacted</option>
+                <option value="converted">Converted</option>
+                <option value="lost">Lost</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes & Follow-ups</label>
+            <textarea id="f-notes" rows="4" placeholder="Add any notes, follow-up reminders, or context about this lead…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" onclick="cancelForm()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveLead()" id="save-btn">Save Lead</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- LEAD DETAIL MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-name">Lead Details</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">Close</button>
+        <button class="btn btn-outline btn-sm" id="modal-edit-btn">Edit Lead</button>
+        <button class="btn btn-danger btn-sm" id="modal-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
